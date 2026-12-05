@@ -574,7 +574,7 @@ class ManagePage
             self::$page_title . ' - ' . My::name(),
             App::backend()->page()->jsModal() .
             App::backend()->page()->jsJson('pages_page', ['confirm_delete_post' => __('Are you sure you want to delete this page?')]) .
-            App::backend()->page()->jsLoad('js/_post.js') .
+            My::jsLoad('post') .
             My::jsLoad('page') .
             $admin_post_behavior .
             App::backend()->page()->jsConfirmClose('entry-form', 'comment-form') .
@@ -733,6 +733,7 @@ class ManagePage
                                 ->value(Html::escapeHTML($post_password))
                                 ->size(10)
                                 ->maxlength(32)
+                                ->translate(false)
                                 ->label((new Label(__('Password'), Label::OUTSIDE_TEXT_BEFORE))),
                         ])
                         ->render(),
@@ -744,6 +745,7 @@ class ManagePage
                                     ->value(Html::escapeHTML($post_url))
                                     ->size(10)
                                     ->maxlength(255)
+                                    ->translate(false)
                                     ->label((new Label(__('Edit basename'), Label::OUTSIDE_TEXT_BEFORE))),
                             ]),
                             (new Note())
