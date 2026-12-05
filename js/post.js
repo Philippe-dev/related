@@ -1,12 +1,5 @@
-'use strict'; dotclear.viewCommentContent = (line, _action = 'toggle', e = null) => {
-    if ($(line).attr('id') === undefined) { return; }
-    const commentId = $(line).attr('id').substring(1); const lineId = `ce${commentId}`; let tr = document.getElementById(lineId); const clean = e.metaKey || $(line).hasClass('sts-junk'); if (tr) { $(tr).toggle(); $(line).toggleClass('expand'); } else {
-        dotclear.getCommentContent(commentId, (content) => {
-            if (content) { tr = document.createElement('tr'); tr.id = lineId; const td = document.createElement('td'); td.colSpan = $(line).children('td').length; td.className = 'expand'; tr.appendChild(td); $(td).append(content); $(line).addClass('expand'); line.parentNode.insertBefore(tr, line.nextSibling); return; }
-            $(line).removeClass('expand');
-        }, { ip: false, clean, },);
-    }
-}; dotclear.ready(() => {
+'use strict';
+dotclear.ready(() => {
     const dtField = document.querySelector('#post_dt'); const dtTodayHelper = (event) => { event.preventDefault(); const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset()); dtField.value = now.toISOString().slice(0, 16); dtField.focus(); dtField.blur(); }; const dtTodayButtonTemplate = new DOMParser().parseFromString(`<button type="button" class="dt-today" title="${dotclear.msg.set_today}" aria-label="${dotclear.msg.set_today}"><span class="sr-only">${dotclear.msg.set_today}</span></button>`, 'text/html',).body.firstChild; const button = dtTodayButtonTemplate.cloneNode(true); dtField.after(button); dtField.classList.add('today_helper'); button.addEventListener('click', dtTodayHelper); const post_options = dotclear.getData('post_options'); if (post_options?.entryurl_dt || post_options?.entryurl_title) {
         const titleField = document.querySelector('#post_title'); const urlField = document.querySelector('#post_url'); const statusField = document.querySelector('#post_status'); if (urlField && statusField?.value !== '1') {
             if (post_options?.entryurl_dt) { const askResetDt = (event) => { if (event.target.value.slice(0, 10) !== dtValue && urlField.value !== '') { if (globalThis.confirm(dotclear.msg.dtchange_reseturl)) urlField.value = ''; } }; const dtValue = dtField.value.slice(0, 10); dtField.addEventListener('blur', (event) => askResetDt(event)); dtField.addEventListener('keypress', (event) => { if (event?.key === 'Enter') dtField.blur(); }); }
@@ -20,5 +13,5 @@
             this.href = ''; const m_name = $(this).parents('ul').find('li:first>a').attr('title'); if (globalThis.confirm(dotclear.msg.confirm_remove_attachment.replace('%s', m_name))) { const f = $('#attachment-remove-hide').get(0); f.elements.media_id.value = this.id.substring(11); f.submit(); }
             return false;
         });
-    }); document.getElementById('comments')?.addEventListener('onetabload', () => { dotclear.expandContent({ line: document.querySelector('#form-comments .comments-list tr:not(.line)'), lines: document.querySelectorAll('#form-comments .comments-list tr.line'), callback: dotclear.viewCommentContent, }); $('#form-comments .checkboxes-helpers').each(function () { dotclear.checkboxesHelpers(this); }); dotclear.commentsActionsHelper(); }); document.getElementById('trackbacks')?.addEventListener('onetabload', () => { dotclear.expandContent({ line: document.querySelector('#form-trackbacks .comments-list tr:not(.line)'), lines: document.querySelectorAll('#form-trackbacks .comments-list tr.line'), callback: dotclear.viewCommentContent, }); $('#form-trackbacks .checkboxes-helpers').each(function () { dotclear.checkboxesHelpers(this); }); dotclear.commentsActionsHelper(); }); document.getElementById('add-comment')?.addEventListener('onetabload', () => { dotclear.commentTb.draw('xhtml'); });
+    });
 });
